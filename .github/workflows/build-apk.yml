@@ -48,9 +48,12 @@ jobs:
         run: |
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           cp -R android-icons/res/. android/app/src/main/res/
-          echo "Mak Tik launcher icons installed:"
-          find android/app/src/main/res -path '*/mipmap-*/*ic_launcher*.png' -type f -print
-          grep -n 'android:icon\|android:roundIcon' android/app/src/main/AndroidManifest.xml
+
+      - name: Install Mak Tik gallery image saver
+        working-directory: .build
+        run: |
+          mkdir -p android/app/src/main/java/id/warungmaktik/finance
+          cp -R android-native/src/main/java/. android/app/src/main/java/
 
       - name: Build APK
         working-directory: .build/android

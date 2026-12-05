@@ -7,12 +7,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
 
-      - name: Extract project ZIP
-        run: unzip -q mak-tik-finance-android-project.zip -d .build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -28,6 +26,11 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Extract project ZIP
+        run: |
+          mkdir -p .build
+          unzip -q mak-tik-finance-android-project.zip -d .build
+
       - name: Install dependencies
         working-directory: .build
         run: npm install
@@ -39,6 +42,15 @@ jobs:
       - name: Sync app
         working-directory: .build
         run: npx cap sync android
+
+      - name: Apply Mak Tik launcher icon
+        working-directory: .build
+        run: |
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -R android-icons/res/. android/app/src/main/res/
+          echo "Mak Tik launcher icons installed:"
+          find android/app/src/main/res -path '*/mipmap-*/*ic_launcher*.png' -type f -print
+          grep -n 'android:icon\|android:roundIcon' android/app/src/main/AndroidManifest.xml
 
       - name: Build APK
         working-directory: .build/android

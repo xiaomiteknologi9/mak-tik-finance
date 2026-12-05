@@ -1,0 +1,52 @@
+
+name: Build APK Mak Tik Finance
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil file repository
+        uses: actions/checkout@v4
+
+      - name: Ekstrak proyek ZIP
+        run: |
+          unzip -q mak-tik-finance-android-project.zip -d .build
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Siapkan Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependensi
+        working-directory: .build/mak-tik-finance-android
+        run: npm install
+
+      - name: Buat proyek Android
+        working-directory: .build/mak-tik-finance-android
+        run: npx cap add android
+
+      - name: Sinkronkan aplikasi
+        working-directory: .build/mak-tik-finance-android
+        run: npx cap sync android
+
+      - name: Bangun APK
+        working-directory: .build/mak-tik-finance-android/android
+        run: ./gradlew assembleDebug
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mak-tik-finance-debug-apk
+          path: .build/mak-tik-finance-android/android/app/build/outputs/apk/debug/app-debug.apk
